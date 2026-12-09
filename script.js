@@ -80,8 +80,12 @@ class SomObserver {
 class TelaObserver {
   atualizar(evento, c) {
     document.getElementById("imagem").innerHTML = c.imagem.render(c.estado);
-    document.getElementById("estado").textContent = c.nome + " está " + c.estado.nome + " - saúde " + c.saude;
-    document.getElementById("saude").style.width = c.saude + "%";
+    const estado = document.getElementById("estado");
+    estado.textContent = c.nome + " está " + c.estado.nome + " - saúde " + c.saude;
+    estado.className = "badge " + c.estado.classe;
+    const barra = document.getElementById("saude");
+    barra.style.width = c.saude + "%";
+    barra.className = c.estado.classe;
     const li = document.createElement("li");
     li.textContent = "evento: " + evento;
     document.getElementById("log").prepend(li);

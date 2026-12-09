@@ -3,43 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bicho Virtual - Padrões de Projeto</title>
+  <title>Bicho Virtual</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <h1>😴 Bicho Virtual</h1>
+    <header>
+      <h1>🐾 Bicho Virtual</h1>
+      <p class="sub">Cuide do seu bichinho para ele não ficar doente!</p>
+    </header>
 
-    <section id="inicio">
-      <h3>Escolha seu bichinho</h3>
+    <!-- TELA 1: escolha do bichinho e do nome -->
+    <section id="inicio" class="painel">
+      <h2>1. Escolha seu bichinho</h2>
       <div class="escolha">
-        <label><input type="radio" name="bicho" value="imagens/snorlax.png" checked><img src="imagens/snorlax.png">Snorlax</label>
-        <label><input type="radio" name="bicho" value="imagens/charizard.png"><img src="imagens/charizard.png">Charizard</label>
-        <label><input type="radio" name="bicho" value="imagens/meowth.png"><img src="imagens/meowth.png">Meowth</label>
+        <label>
+          <input type="radio" name="bicho" value="imagens/snorlax.png" checked>
+          <span class="card"><img src="imagens/snorlax.png" alt="Snorlax">Snorlax</span>
+        </label>
+        <label>
+          <input type="radio" name="bicho" value="imagens/charizard.png">
+          <span class="card"><img src="imagens/charizard.png" alt="Charizard">Charizard</span>
+        </label>
+        <label>
+          <input type="radio" name="bicho" value="imagens/meowth.png">
+          <span class="card"><img src="imagens/meowth.png" alt="Meowth">Meowth</span>
+        </label>
       </div>
-      <p><input id="nome" placeholder="Nome do bichinho" maxlength="20"></p>
-      <button onclick="iniciar()">▶ Começar</button>
+
+      <h2>2. Dê um nome a ele</h2>
+      <input id="nome" placeholder="Ex.: Rex" maxlength="20" autocomplete="off">
+
+      <button class="principal" onclick="iniciar()">▶ Começar</button>
     </section>
 
-    <section id="jogo" hidden>
-    <div id="imagem"></div>
-    <p>Estado: <b id="estado"></b></p>
-    <div class="barra"><div id="saude"></div></div>
+    <!-- TELA 2: o jogo. Todos os botões chamam SOMENTE a fachada -->
+    <section id="jogo" class="painel" hidden>
+      <div id="imagem"></div>
+      <p id="estado" class="badge"></p>
+      <div class="barra"><div id="saude"></div></div>
 
-    <!-- Todos os botões chamam SOMENTE a fachada -->
-    <div class="botoes">
-      <button onclick="fachada.alimentarRacao()">🍖 Ração (+20)</button>
-      <button onclick="fachada.alimentarPetisco()">🦴 Petisco (+10)</button>
-      <button onclick="fachada.brincar()">🎾 Brincar</button>
-      <button onclick="fachada.curar()">💊 Remédio</button>
-      <button onclick="fachada.passarTempo()">⏳ Passar tempo</button>
-      <button onclick="fachada.vestirChapeu()">🎩 Chapéu</button>
-      <button onclick="fachada.vestirOculos()">🕶️ Óculos</button>
-      <button onclick="fachada.reviver()">✨ Reviver</button>
-    </div>
+      <h3>Cuidados</h3>
+      <div class="botoes">
+        <button onclick="fachada.alimentarRacao()">🍖 Ração <small>+20</small></button>
+        <button onclick="fachada.alimentarPetisco()">🦴 Petisco <small>+10</small></button>
+        <button onclick="fachada.brincar()">🎾 Brincar <small>+15</small></button>
+        <button onclick="fachada.curar()">💊 Remédio <small>+30</small></button>
+      </div>
 
-    <h3>Log (eventos do Observer)</h3>
-    <ul id="log"></ul>
+      <h3>Visual</h3>
+      <div class="botoes">
+        <button class="sec" onclick="fachada.vestirChapeu()">🎩 Chapéu</button>
+        <button class="sec" onclick="fachada.vestirOculos()">🕶️ Óculos</button>
+      </div>
+
+      <h3>Outros</h3>
+      <div class="botoes">
+        <button class="sec" onclick="fachada.passarTempo()">⏳ Passar tempo</button>
+        <button class="sec" onclick="fachada.reviver()">✨ Reviver</button>
+      </div>
+
+      <h3>Log (eventos do Observer)</h3>
+      <ul id="log"></ul>
     </section>
   </main>
   <script src="script.js"></script>
