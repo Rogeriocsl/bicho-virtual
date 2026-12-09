@@ -59,10 +59,7 @@ button.principal:hover { background: #43a047; }
 #imagem img { width: 200px; transition: filter .3s, transform .3s; }
 #imagem img.feliz { animation: pulo 1.6s ease-in-out infinite; }
 #imagem img.triste { filter: grayscale(.8) brightness(.9); }
-#imagem img.morto { filter: grayscale(1) brightness(.5); transform: rotate(90deg); }
 @keyframes pulo { 50% { transform: translateY(-8px); } }
-.wrap { position: relative; display: inline-block; }
-.oculos { position: absolute; top: 28%; left: 50%; transform: translateX(-50%); font-size: 60px; }
 
 .badge { display: inline-block; margin: 8px 0; padding: 6px 16px; border-radius: 999px; font-weight: 600; background: #e8f5e9; color: #2e7d32; }
 .badge.triste { background: #fff3e0; color: #e65100; }

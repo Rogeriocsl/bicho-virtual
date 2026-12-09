@@ -27,20 +27,30 @@ class Racao   { alimentar(bicho) { bicho.receber(20, "alimentado"); } }
 class Petisco { alimentar(bicho) { bicho.receber(10, "alimentado"); } }
 
 /* =====================================================================
-   3) DECORATOR - Muda a imagem do bicho, embrulhando a imagem anterior
+   3) DECORATOR - Cada decorador acrescenta um item (chapéu, óculos) ao
+      que já existe. A imagem mostrada é a que tem todos os itens.
+      Ex.: imagens/snorlax-chapeu-oculos.png  |  morto: imagens/snorlax-morto.png
    ===================================================================== */
-class ImagemBase {
-  constructor(arquivo) { this.arquivo = arquivo; }
-  render(estado) { return `<img src="${this.arquivo}" class="${estado.classe}">`; }
+class Imagem {
+  render(estado) {
+    const sufixo = estado.classe === "morto"
+      ? "-morto"
+      : this.itens().sort().map(i => "-" + i).join("");
+    return `<img src="imagens/${this.bicho()}${sufixo}.png" class="${estado.classe}">`;
+  }
 }
-class Chapeu {
-  constructor(imagem) { this.imagem = imagem; }
-  render(estado) { return "🎩<br>" + this.imagem.render(estado); }
+class ImagemBase extends Imagem {
+  constructor(bicho) { super(); this._bicho = bicho; }
+  bicho() { return this._bicho; }
+  itens() { return []; }
 }
-class Oculos {
-  constructor(imagem) { this.imagem = imagem; }
-  render(estado) { return `<span class="wrap">${this.imagem.render(estado)}<span class="oculos">🕶️</span></span>`; }
+class Decorador extends Imagem {
+  constructor(imagem, item) { super(); this.imagem = imagem; this.item = item; }
+  bicho() { return this.imagem.bicho(); }
+  itens() { return this.imagem.itens().includes(this.item) ? this.imagem.itens() : [...this.imagem.itens(), this.item]; }
 }
+class Chapeu extends Decorador { constructor(imagem) { super(imagem, "chapeu"); } }
+class Oculos extends Decorador { constructor(imagem) { super(imagem, "oculos"); } }
 
 /* =====================================================================
    4) STATE - Cada estado é uma classe e decide qual é o próximo estado
@@ -176,12 +186,12 @@ class Fachada {
 let fachada;
 
 function iniciar() {
-  const arquivo = document.querySelector('input[name="bicho"]:checked').value;
+  const bichoEscolhido = document.querySelector('input[name="bicho"]:checked').value;
   const nome = document.getElementById("nome").value.trim() || "Bichinho";
 
   const bicho = Bicho.getInstance({
     nome,
-    imagem: new ImagemBase(arquivo),
+    imagem: new ImagemBase(bichoEscolhido),
     observers: [new TelaObserver(), new SomObserver(SomFactory)],
   });
   fachada = new Fachada(bicho);
