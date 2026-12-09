@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cachorrinho Virtual - Padrões de Projeto</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>🐾 Cachorrinho Virtual</h1>
+
+    <div id="imagem"></div>
+    <p>Estado: <b id="estado"></b></p>
+    <div class="barra"><div id="saude"></div></div>
+
+    <!-- Todos os botões chamam SOMENTE a fachada -->
+    <div class="botoes">
+      <button onclick="fachada.alimentarRacao()">🍖 Ração (+20)</button>
+      <button onclick="fachada.alimentarPetisco()">🦴 Petisco (+10)</button>
+      <button onclick="fachada.brincar()">🎾 Brincar</button>
+      <button onclick="fachada.curar()">💊 Remédio</button>
+      <button onclick="fachada.passarTempo()">⏳ Passar tempo</button>
+      <button onclick="fachada.vestirChapeu()">🎩 Chapéu</button>
+      <button onclick="fachada.vestirOculos()">🕶️ Óculos</button>
+      <button onclick="fachada.reviver()">✨ Reviver</button>
+    </div>
+
+    <h3>Log (eventos do Observer)</h3>
+    <ul id="log"></ul>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

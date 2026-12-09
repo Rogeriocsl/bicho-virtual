@@ -1,0 +1,9 @@
+body { font-family: sans-serif; background: #fff4e0; text-align: center; }
+main { max-width: 480px; margin: 0 auto; padding: 16px; }
+#imagem { font-size: 80px; line-height: 1.1; min-height: 140px; }
+.barra { height: 16px; background: #ddd; border-radius: 8px; overflow: hidden; }
+#saude { height: 100%; background: #4caf50; transition: width .3s; }
+.botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+button { padding: 10px; font-size: 16px; border: 0; border-radius: 8px; background: #ff9800; color: #fff; cursor: pointer; }
+button:hover { background: #e68900; }
+#log { text-align: left; font-size: 13px; max-height: 140px; overflow: auto; }
