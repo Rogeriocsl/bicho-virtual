@@ -3,13 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Snorlax Virtual - Padrões de Projeto</title>
+  <title>Bicho Virtual - Padrões de Projeto</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <h1>😴 Snorlax Virtual</h1>
+    <h1>😴 Bicho Virtual</h1>
 
+    <section id="inicio">
+      <h3>Escolha seu bichinho</h3>
+      <div class="escolha">
+        <label><input type="radio" name="bicho" value="imagens/snorlax.png" checked><img src="imagens/snorlax.png">Snorlax</label>
+        <label><input type="radio" name="bicho" value="imagens/pikachu.png"><img src="imagens/pikachu.png">Pikachu</label>
+        <label><input type="radio" name="bicho" value="imagens/charmander.png"><img src="imagens/charmander.png">Charmander</label>
+        <label><input type="radio" name="bicho" value="imagens/bulbasaur.png"><img src="imagens/bulbasaur.png">Bulbasaur</label>
+      </div>
+      <p><input id="nome" placeholder="Nome do bichinho" maxlength="20"></p>
+      <button onclick="iniciar()">▶ Começar</button>
+    </section>
+
+    <section id="jogo" hidden>
     <div id="imagem"></div>
     <p>Estado: <b id="estado"></b></p>
     <div class="barra"><div id="saude"></div></div>
@@ -28,6 +41,7 @@
 
     <h3>Log (eventos do Observer)</h3>
     <ul id="log"></ul>
+    </section>
   </main>
   <script src="script.js"></script>
 </body>

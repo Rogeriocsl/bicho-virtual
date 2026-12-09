@@ -23,14 +23,15 @@ class SomFactory {
 /* =====================================================================
    2) STRATEGY - Cada tipo de comida é uma estratégia (mesma interface)
    ===================================================================== */
-class Racao   { alimentar(snorlax) { snorlax.receber(20, "alimentado"); } }
-class Petisco { alimentar(snorlax) { snorlax.receber(10, "alimentado"); } }
+class Racao   { alimentar(bicho) { bicho.receber(20, "alimentado"); } }
+class Petisco { alimentar(bicho) { bicho.receber(10, "alimentado"); } }
 
 /* =====================================================================
-   3) DECORATOR - Muda a imagem do snorlax, embrulhando a imagem anterior
+   3) DECORATOR - Muda a imagem do bicho, embrulhando a imagem anterior
    ===================================================================== */
 class ImagemBase {
-  render(estado) { return `<img src="snorlax.png" class="${estado.classe}">`; }
+  constructor(arquivo) { this.arquivo = arquivo; }
+  render(estado) { return `<img src="${this.arquivo}" class="${estado.classe}">`; }
 }
 class Chapeu {
   constructor(imagem) { this.imagem = imagem; }
@@ -64,7 +65,7 @@ class EstadoMorto {
 }
 
 /* =====================================================================
-   5) OBSERVER - Quem quer ser avisado se inscreve no snorlax.
+   5) OBSERVER - Quem quer ser avisado se inscreve no bicho.
       Observador 1: SomObserver (toca o choro quando fica doente)
       Observador 2: TelaObserver (redesenha a tela)
    ===================================================================== */
@@ -79,7 +80,7 @@ class SomObserver {
 class TelaObserver {
   atualizar(evento, c) {
     document.getElementById("imagem").innerHTML = c.imagem.render(c.estado);
-    document.getElementById("estado").textContent = c.estado.nome + " - saúde " + c.saude;
+    document.getElementById("estado").textContent = c.nome + " está " + c.estado.nome + " - saúde " + c.saude;
     document.getElementById("saude").style.width = c.saude + "%";
     const li = document.createElement("li");
     li.textContent = "evento: " + evento;
@@ -89,18 +90,20 @@ class TelaObserver {
 
 /* =====================================================================
    6) SINGLETON + DEPENDENCY INJECTION
-   - Singleton: getInstance() sempre devolve o MESMO snorlax.
-   - DI: o snorlax não cria nada; imagem e observadores chegam prontos.
+   - Singleton: getInstance() sempre devolve o MESMO bicho.
+   - DI: o bicho não cria nada; imagem e observadores chegam prontos.
    ===================================================================== */
-class Snorlax {
+class Bicho {
   static #instancia = null;
 
   static getInstance(dependencias) {
-    if (!Snorlax.#instancia) Snorlax.#instancia = new Snorlax(dependencias);
-    return Snorlax.#instancia;
+    if (!Bicho.#instancia) Bicho.#instancia = new Bicho(dependencias);
+    return Bicho.#instancia;
   }
 
-  constructor({ imagem, observers }) {
+  constructor({ nome, imagem, observers }) {
+    this.nome = nome;
+    this.imagemInicial = imagem;
     this.imagem = imagem;
     this.observers = observers;
     this.saude = 100;
@@ -130,7 +133,7 @@ class Snorlax {
 
   reviver() {
     this.saude = 100;
-    this.imagem = new ImagemBase();
+    this.imagem = this.imagemInicial;
     this.estado = new EstadoFeliz();
     this.notificar("reviveu");
   }
@@ -151,24 +154,36 @@ class ReviverCommand   { constructor(c) { this.c = c; } execute() { this.c.reviv
    8) FACADE - Única porta de entrada do app. Os botões só chamam isto.
    ===================================================================== */
 class Fachada {
-  constructor(snorlax) { this.snorlax = snorlax; }
-  alimentarRacao()   { new AlimentarCommand(this.snorlax, new Racao()).execute(); }
-  alimentarPetisco() { new AlimentarCommand(this.snorlax, new Petisco()).execute(); }
-  brincar()          { new BrincarCommand(this.snorlax).execute(); }
-  curar()            { new CurarCommand(this.snorlax).execute(); }
-  passarTempo()      { new PassarTempoCommand(this.snorlax).execute(); }
-  vestirChapeu()     { new ChapeuCommand(this.snorlax).execute(); }
-  vestirOculos()     { new OculosCommand(this.snorlax).execute(); }
-  reviver()          { new ReviverCommand(this.snorlax).execute(); }
+  constructor(bicho) { this.bicho = bicho; }
+  alimentarRacao()   { new AlimentarCommand(this.bicho, new Racao()).execute(); }
+  alimentarPetisco() { new AlimentarCommand(this.bicho, new Petisco()).execute(); }
+  brincar()          { new BrincarCommand(this.bicho).execute(); }
+  curar()            { new CurarCommand(this.bicho).execute(); }
+  passarTempo()      { new PassarTempoCommand(this.bicho).execute(); }
+  vestirChapeu()     { new ChapeuCommand(this.bicho).execute(); }
+  vestirOculos()     { new OculosCommand(this.bicho).execute(); }
+  reviver()          { new ReviverCommand(this.bicho).execute(); }
 }
 
 /* =====================================================================
    MONTAGEM (injeção de dependências acontece aqui)
+   Roda quando o jogador escolhe o bichinho, dá o nome e clica em Começar.
    ===================================================================== */
-const snorlax = Snorlax.getInstance({
-  imagem: new ImagemBase(),
-  observers: [new TelaObserver(), new SomObserver(SomFactory)],
-});
-const fachada = new Fachada(snorlax);
-snorlax.notificar("inicio");
-setInterval(() => fachada.passarTempo(), 4000); // o tempo passa sozinho
+let fachada;
+
+function iniciar() {
+  const arquivo = document.querySelector('input[name="bicho"]:checked').value;
+  const nome = document.getElementById("nome").value.trim() || "Bichinho";
+
+  const bicho = Bicho.getInstance({
+    nome,
+    imagem: new ImagemBase(arquivo),
+    observers: [new TelaObserver(), new SomObserver(SomFactory)],
+  });
+  fachada = new Fachada(bicho);
+
+  document.getElementById("inicio").hidden = true;
+  document.getElementById("jogo").hidden = false;
+  bicho.notificar("inicio");
+  setInterval(() => fachada.passarTempo(), 4000); // o tempo passa sozinho
+}

@@ -12,3 +12,8 @@ button:hover { background: #e68900; }
 #imagem img.morto { filter: grayscale(1) brightness(.5); transform: rotate(90deg); }
 .wrap { position: relative; display: inline-block; }
 .oculos { position: absolute; top: 28%; left: 50%; transform: translateX(-50%); font-size: 60px; }
+.escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.escolha label { background: #fff; border-radius: 8px; padding: 8px; cursor: pointer; }
+.escolha img { display: block; width: 100px; margin: 0 auto; }
+input#nome { padding: 8px; font-size: 16px; }
+[hidden] { display: none !important; }
