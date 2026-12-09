@@ -1,30 +1,21 @@
 /* =====================================================================
-   1) FACTORY - Fábrica de sons
+   1) FACTORY - Fábrica de sons (cria o Som certo a partir do nome)
    Quem precisa de um som pede à fábrica pelo nome; não sabe como é criado.
    ===================================================================== */
 class Som {
-  constructor(notas) { this.notas = notas; } // lista de [frequência, duração em s]
+  constructor(arquivo) { this.arquivo = arquivo; }
   tocar() {
-    const ctx = Som.ctx || (Som.ctx = new (window.AudioContext || window.webkitAudioContext)());
-    let t = ctx.currentTime;
-    for (const [freq, dur] of this.notas) {
-      const osc = ctx.createOscillator();
-      osc.type = "square";
-      osc.frequency.value = freq;
-      osc.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + dur);
-      t += dur + 0.05;
-    }
+    new Audio(this.arquivo).play().catch(() => {}); // sem arquivo = fica mudo
   }
 }
 
+// Coloque seus arquivos de som na pasta "sons/" com estes nomes
 class SomFactory {
   static criar(tipo) {
     switch (tipo) {
-      case "latido": return new Som([[400, 0.1], [400, 0.1]]);
-      case "choro":  return new Som([[600, 0.3], [500, 0.3], [400, 0.4]]);
-      case "morte":  return new Som([[200, 0.6], [150, 0.8]]);
+      case "feliz": return new Som("sons/feliz.mp3");
+      case "choro": return new Som("sons/choro.mp3");
+      case "morte": return new Som("sons/morte.mp3");
     }
   }
 }
@@ -32,14 +23,14 @@ class SomFactory {
 /* =====================================================================
    2) STRATEGY - Cada tipo de comida é uma estratégia (mesma interface)
    ===================================================================== */
-class Racao   { alimentar(cachorro) { cachorro.receber(20, "alimentado"); } }
-class Petisco { alimentar(cachorro) { cachorro.receber(10, "alimentado"); } }
+class Racao   { alimentar(snorlax) { snorlax.receber(20, "alimentado"); } }
+class Petisco { alimentar(snorlax) { snorlax.receber(10, "alimentado"); } }
 
 /* =====================================================================
-   3) DECORATOR - Muda a imagem do cachorro, embrulhando a imagem anterior
+   3) DECORATOR - Muda a imagem do snorlax, embrulhando a imagem anterior
    ===================================================================== */
 class ImagemBase {
-  render(estado) { return estado.emoji; }
+  render(estado) { return `<img src="snorlax.png" class="${estado.classe}">`; }
 }
 class Chapeu {
   constructor(imagem) { this.imagem = imagem; }
@@ -47,40 +38,40 @@ class Chapeu {
 }
 class Oculos {
   constructor(imagem) { this.imagem = imagem; }
-  render(estado) { return this.imagem.render(estado) + "🕶️"; }
+  render(estado) { return `<span class="wrap">${this.imagem.render(estado)}<span class="oculos">🕶️</span></span>`; }
 }
 
 /* =====================================================================
    4) STATE - Cada estado é uma classe e decide qual é o próximo estado
    ===================================================================== */
 class EstadoFeliz {
-  nome = "Feliz"; emoji = "🐶";
+  nome = "Feliz"; classe = "feliz";
   atualizar(c) {
     if (c.saude <= 0) c.mudarEstado(new EstadoMorto());
     else if (c.saude <= 60) c.mudarEstado(new EstadoTriste());
   }
 }
 class EstadoTriste {
-  nome = "Triste (doente)"; emoji = "🤒";
+  nome = "Triste (doente)"; classe = "triste";
   atualizar(c) {
     if (c.saude <= 0) c.mudarEstado(new EstadoMorto());
     else if (c.saude > 60) c.mudarEstado(new EstadoFeliz());
   }
 }
 class EstadoMorto {
-  nome = "Morto"; emoji = "💀";
+  nome = "Morto"; classe = "morto";
   atualizar(c) { /* morto não muda sozinho */ }
 }
 
 /* =====================================================================
-   5) OBSERVER - Quem quer ser avisado se inscreve no cachorro.
+   5) OBSERVER - Quem quer ser avisado se inscreve no snorlax.
       Observador 1: SomObserver (toca o choro quando fica doente)
       Observador 2: TelaObserver (redesenha a tela)
    ===================================================================== */
 class SomObserver {
   constructor(fabrica) { this.fabrica = fabrica; } // recebe a fábrica (DI)
   atualizar(evento) {
-    const som = { alimentado: "latido", brincou: "latido", doente: "choro", morreu: "morte" }[evento];
+    const som = { alimentado: "feliz", brincou: "feliz", doente: "choro", morreu: "morte" }[evento];
     if (som) this.fabrica.criar(som).tocar();
   }
 }
@@ -98,15 +89,15 @@ class TelaObserver {
 
 /* =====================================================================
    6) SINGLETON + DEPENDENCY INJECTION
-   - Singleton: getInstance() sempre devolve o MESMO cachorro.
-   - DI: o cachorro não cria nada; imagem e observadores chegam prontos.
+   - Singleton: getInstance() sempre devolve o MESMO snorlax.
+   - DI: o snorlax não cria nada; imagem e observadores chegam prontos.
    ===================================================================== */
-class Cachorro {
+class Snorlax {
   static #instancia = null;
 
   static getInstance(dependencias) {
-    if (!Cachorro.#instancia) Cachorro.#instancia = new Cachorro(dependencias);
-    return Cachorro.#instancia;
+    if (!Snorlax.#instancia) Snorlax.#instancia = new Snorlax(dependencias);
+    return Snorlax.#instancia;
   }
 
   constructor({ imagem, observers }) {
@@ -160,24 +151,24 @@ class ReviverCommand   { constructor(c) { this.c = c; } execute() { this.c.reviv
    8) FACADE - Única porta de entrada do app. Os botões só chamam isto.
    ===================================================================== */
 class Fachada {
-  constructor(cachorro) { this.cachorro = cachorro; }
-  alimentarRacao()   { new AlimentarCommand(this.cachorro, new Racao()).execute(); }
-  alimentarPetisco() { new AlimentarCommand(this.cachorro, new Petisco()).execute(); }
-  brincar()          { new BrincarCommand(this.cachorro).execute(); }
-  curar()            { new CurarCommand(this.cachorro).execute(); }
-  passarTempo()      { new PassarTempoCommand(this.cachorro).execute(); }
-  vestirChapeu()     { new ChapeuCommand(this.cachorro).execute(); }
-  vestirOculos()     { new OculosCommand(this.cachorro).execute(); }
-  reviver()          { new ReviverCommand(this.cachorro).execute(); }
+  constructor(snorlax) { this.snorlax = snorlax; }
+  alimentarRacao()   { new AlimentarCommand(this.snorlax, new Racao()).execute(); }
+  alimentarPetisco() { new AlimentarCommand(this.snorlax, new Petisco()).execute(); }
+  brincar()          { new BrincarCommand(this.snorlax).execute(); }
+  curar()            { new CurarCommand(this.snorlax).execute(); }
+  passarTempo()      { new PassarTempoCommand(this.snorlax).execute(); }
+  vestirChapeu()     { new ChapeuCommand(this.snorlax).execute(); }
+  vestirOculos()     { new OculosCommand(this.snorlax).execute(); }
+  reviver()          { new ReviverCommand(this.snorlax).execute(); }
 }
 
 /* =====================================================================
    MONTAGEM (injeção de dependências acontece aqui)
    ===================================================================== */
-const cachorro = Cachorro.getInstance({
+const snorlax = Snorlax.getInstance({
   imagem: new ImagemBase(),
   observers: [new TelaObserver(), new SomObserver(SomFactory)],
 });
-const fachada = new Fachada(cachorro);
-cachorro.notificar("inicio");
+const fachada = new Fachada(snorlax);
+snorlax.notificar("inicio");
 setInterval(() => fachada.passarTempo(), 4000); // o tempo passa sozinho
